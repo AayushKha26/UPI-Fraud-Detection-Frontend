@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPI Fraud Detection Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>SecureUPI</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#" class="active" data-view="dashboard"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+                <a href="#" data-view="users"><i class="fa-solid fa-users"></i> Users</a>
+                <a href="#" data-view="login-sim"><i class="fa-solid fa-right-to-bracket"></i> Login Simulator</a>
+                <a href="#" data-view="flag-activity"><i class="fa-solid fa-flag"></i> Flag Activity</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header>
+                <h1 id="page-title">Dashboard Overview</h1>
+                <div class="user-profile">
+                    <div class="avatar">A</div>
+                    <span>Admin</span>
+                </div>
+            </header>
+
+            <div class="content-area">
+                
+                <!-- VIEW: Dashboard -->
+                <section id="view-dashboard" class="view active">
+                    <div class="stats-grid">
+                        <div class="stat-card risk-card">
+                            <h3>Average Risk Score</h3>
+                            <div class="value" id="stat-avg-risk">--</div>
+                            <div class="trend"><i class="fa-solid fa-arrow-up"></i> System wide</div>
+                        </div>
+                        <div class="stat-card metrics-card">
+                            <h3>Total Users</h3>
+                            <div class="value" id="stat-total-users">--</div>
+                            <div class="trend">Registered accounts</div>
+                        </div>
+                        <div class="stat-card alert-card">
+                            <h3>Unresolved Flags</h3>
+                            <div class="value" id="stat-unresolved">--</div>
+                            <div class="trend text-danger">Requires attention</div>
+                        </div>
+                    </div>
+
+                    <div class="tables-grid">
+                        <div class="table-container">
+                            <div class="table-header">
+                                <h2>High Risk Activities</h2>
+                                <button class="btn btn-sm" onclick="app.loadDashboard()">Refresh</button>
+                            </div>
+                            <table id="high-risk-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>User ID</th>
+                                        <th>Type</th>
+                                        <th>Risk Score</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="table-container">
+                            <div class="table-header">
+                                <h2>Recent Users</h2>
+                            </div>
+                            <table id="dashboard-users-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Username</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: Users -->
+                <section id="view-users" class="view">
+                    <div class="view-header">
+                        <h2>User Management</h2>
+                        <button class="btn btn-primary" onclick="app.openModal('createUserModal')"><i class="fa-solid fa-plus"></i> Add User</button>
+                    </div>
+                    <div class="table-container full-width">
+                        <table id="users-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- VIEW: Login Simulator -->
+                <section id="view-login-sim" class="view">
+                    <div class="simulator-container">
+                        <div class="form-card glass-panel">
+                            <h2>Simulate Login</h2>
+                            <p>Test the fraud detection engine in real-time.</p>
+                            <form id="login-form">
+                                <div class="form-group">
+                                    <label>Username</label>
+                                    <input type="text" id="login-username" required placeholder="Enter username">
+                                </div>
+                                <div class="form-row" style="display: flex; gap: 10px; align-items: flex-end; margin-bottom: 1.2rem;">
+                                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                                        <label>Device ID</label>
+                                        <input type="text" id="login-device" required placeholder="e.g. DEV-1234">
+                                    </div>
+                                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                                        <label>IP Address</label>
+                                        <input type="text" id="login-ip" required placeholder="e.g. 192.168.1.1">
+                                    </div>
+                                    <button type="button" class="btn btn-sm" id="btn-auto-detect" style="height: 48px; min-width: 48px; padding: 0 15px;" title="Auto Detect Device Info & IP">
+                                        <i class="fa-solid fa-location-crosshairs"></i> Auto
+                                    </button>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Simulate Login</button>
+                            </form>
+                        </div>
+                        <div class="result-card glass-panel" id="login-result" style="display: none;">
+                            <h2>Risk Assessment Result</h2>
+                            <div class="score-display">
+                                <span class="score-value" id="result-score">0</span>
+                                <span class="score-label">/ 100</span>
+                            </div>
+                            <div class="score-status" id="result-status">Safe</div>
+                            <ul class="risk-factors" id="result-factors">
+                                <!-- Populated by JS -->
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: Flag Activity -->
+                <section id="view-flag-activity" class="view">
+                    <div class="form-card glass-panel mx-auto">
+                        <h2>Manually Flag Activity</h2>
+                        <form id="flag-form">
+                            <div class="form-group">
+                                <label>User ID</label>
+                                <input type="number" id="flag-userid" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Activity Type</label>
+                                <select id="flag-type" required>
+                                    <option value="UNUSUAL_LOGIN_LOCATION">Unusual Login Location</option>
+                                    <option value="MULTIPLE_FAILED_LOGINS">Multiple Failed Logins</option>
+                                    <option value="NEW_DEVICE_LOGIN">New Device Login</option>
+                                    <option value="LARGE_TRANSACTION">Large Transaction</option>
+                                    <option value="MANUAL_REVIEW">Manual Review Needed</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Risk Score (0-100)</label>
+                                <input type="number" id="flag-score" required min="0" max="100">
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea id="flag-desc" rows="3" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-warning w-100">Submit Flag</button>
+                        </form>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="createUserModal" class="modal">
+        <div class="modal-content glass-panel">
+            <span class="close" onclick="app.closeModal('createUserModal')">&times;</span>
+            <h2>Create New User</h2>
+            <form id="create-user-form">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="new-user-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="new-user-pwd" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="new-user-email" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="new-user-phone" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Create User</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
